@@ -44,9 +44,10 @@ async function load() {
     const res = await fetch(`/api/kalender?from=${from}&to=${to}`);
     if (!res.ok) throw new Error(res.status);
     state.rooms = (await res.json()).rooms;
-    setStatus("");
+    setStatus(navigator.onLine ? "" : "Du er uten nett – viser sist hentede kalender. Booking virker ikke før du er på nett igjen.");
   } catch (e) {
-    setStatus("Fikk ikke hentet kalenderen. Prøv å laste siden på nytt.");
+    setStatus(navigator.onLine ? "Fikk ikke hentet kalenderen. Prøv å laste siden på nytt."
+      : "Du er uten nett. Kalenderen for denne uka er ikke hentet ennå.");
     state.rooms = [];
   }
   await loadMine();
@@ -303,6 +304,68 @@ $("btnFinish").onclick = async () => {
   $("dlgFinish").close();
 };
 $("btnFinishNew").onclick = () => { $("dlgFinish").close(); openLogin(); };
+
+// ---------- App (installert på Hjem-skjerm / PC) ----------
+const isApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// I installert app åpnes e-postlenken ofte i nettleseren i stedet for i appen
+// (alltid på iPhone). Da kan læreren lime inn lenken her. Samme verifyOtp som over.
+$("formPaste").hidden = !isApp;
+$("formPaste").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const msg = $("pasteMsg"), btn = $("pasteSubmit");
+  let p;
+  try {
+    const u = new URL(ev.target.link.value.trim());
+    p = new URLSearchParams(u.search);
+    new URLSearchParams(u.hash.slice(1)).forEach((v, k) => { if (!p.has(k)) p.set(k, v); });
+  } catch { p = new URLSearchParams(); }
+  if (!p.get("token_hash")) {
+    msg.className = "msg bad";
+    msg.textContent = "Dette ser ikke ut som innloggingslenken. Kopier lenken fra knappen i e-posten.";
+    return;
+  }
+  btn.disabled = true;
+  const { error } = await sb.auth.verifyOtp({ token_hash: p.get("token_hash"), type: p.get("type") || "email" });
+  btn.disabled = false;
+  if (error) {
+    msg.className = "msg bad";
+    msg.textContent = "Lenken er utløpt eller allerede brukt. Be om en ny lenke over – bare den nyeste virker.";
+    return;
+  }
+  ev.target.reset(); msg.textContent = "";
+  $("dlgLogin").close();
+});
+
+let installEvt = null;
+if (!isApp) {
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("btnInstall").hidden = false; });
+  if (isIos) $("btnInstall").hidden = false;
+}
+window.addEventListener("appinstalled", () => { $("btnInstall").hidden = true; installEvt = null; });
+$("btnInstall").onclick = async () => {
+  if (installEvt) {
+    installEvt.prompt();
+    const { outcome } = await installEvt.userChoice;
+    if (outcome === "accepted") $("btnInstall").hidden = true;
+    installEvt = null;
+    return;
+  }
+  $("installIos").hidden = !isIos; $("installOther").hidden = isIos;
+  $("dlgInstall").showModal();
+};
+
+// Appen ligger ofte åpen i bakgrunnen – hent ferske bookinger når den åpnes igjen.
+let lastLoad = Date.now();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - lastLoad > 60_000) { lastLoad = Date.now(); load(); }
+});
+window.addEventListener("online", () => load());
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
 
 async function onSession(session) {
   state.user = session?.user || null;
