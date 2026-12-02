@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Romkalender – Lørenskog Kulturskole</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#C70054">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Romkalender">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -16,6 +24,7 @@
       <p class="sub">Se ledige tider og book rom på kulturskolen</p>
     </div>
     <div class="who">
+      <button id="btnInstall" class="btn ghost" hidden>Installer appen</button>
       <span id="whoName" class="muted"></span>
       <button id="btnMine" class="btn ghost" hidden>Dine bookinger</button>
       <button id="btnAdmin" class="btn ghost" hidden>Administrer brukere</button>
@@ -71,6 +80,36 @@
     <p class="msg" id="loginMsg"></p>
     <div class="actions"><button type="submit" class="btn primary" id="loginSubmit">Send meg en innloggingslenke</button></div>
   </form>
+  <form class="dlg paste" id="formPaste" hidden>
+    <h3>Åpnet lenken seg i nettleseren?</h3>
+    <p class="muted small">Da kan du logge inn i appen slik: trykk og hold på innloggingsknappen i e-posten, velg «Kopier lenke», og lim den inn her.</p>
+    <label>Innloggingslenke<input type="url" name="link" required placeholder="Lim inn lenken fra e-posten" autocomplete="off"></label>
+    <p class="msg" id="pasteMsg"></p>
+    <div class="actions"><button type="submit" class="btn primary" id="pasteSubmit">Logg inn med lenken</button></div>
+  </form>
+</dialog>
+
+<!-- Installer appen -->
+<dialog id="dlgInstall">
+  <div class="dlg">
+    <div class="dlg-head"><h2>Installer Romkalender</h2><button type="button" class="icon" data-close aria-label="Lukk">✕</button></div>
+    <div id="installIos" hidden>
+      <p>Slik legger du appen på Hjem-skjermen på iPhone og iPad:</p>
+      <ol class="steps">
+        <li>Åpne denne siden i <b>Safari</b>.</li>
+        <li>Trykk på <b>Del</b>-knappen <span aria-hidden="true">(firkant med pil opp)</span>.</li>
+        <li>Velg <b>Legg til på Hjem-skjerm</b> og trykk <b>Legg til</b>.</li>
+      </ol>
+    </div>
+    <div id="installOther" hidden>
+      <p>Slik installerer du appen:</p>
+      <ul class="steps">
+        <li><b>Android (Chrome):</b> meny ⋮ → <b>Installer app</b> / <b>Legg til på startskjermen</b>.</li>
+        <li><b>PC/Mac (Chrome eller Edge):</b> trykk installer-ikonet til høyre i adressefeltet.</li>
+      </ul>
+    </div>
+    <p class="muted small">Første gang du åpner appen må du logge inn på nytt.</p>
+  </div>
 </dialog>
 
 <!-- Fullfør innlogging (fra e-postlenken) -->

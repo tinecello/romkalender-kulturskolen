@@ -133,3 +133,8 @@ label.check input{width:20px;height:20px;padding:0;accent-color:var(--magenta)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;line-height:16px}
 .tag.add{background:#fff;border:1.5px dashed var(--dash);color:var(--burg);cursor:pointer;font:inherit;font-size:12px;font-weight:600}
+
+/* App: lim inn innloggingslenke + installasjonsveiledning */
+.dlg.paste{border-top:1px solid var(--line);padding-top:20px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+@media (display-mode: standalone){ .top-in{padding-top:max(20px, env(safe-area-inset-top))} }
