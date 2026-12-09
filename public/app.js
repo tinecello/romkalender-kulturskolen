@@ -264,6 +264,24 @@ $("formLogin").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const email = ev.target.email.value.trim().toLowerCase(), msg = $("loginMsg");
   const btn = $("loginSubmit"); btn.disabled = true;
+
+  // Sjekk at adressen står i medlemslistene før vi sender lenke. Uten dette får
+  // feilskrevne adresser en lenke som virker, men uten rom å booke – og det
+  // opprettes en tom bruker i basen for hver skrivefeil.
+  const { data: harTilgang, error: sjekkFeil } = await sb.rpc("rombooking_har_tilgang", { p_email: email });
+  if (sjekkFeil) {
+    btn.disabled = false;
+    msg.className = "msg bad";
+    msg.textContent = "Fikk ikke sjekket adressen. Prøv igjen om litt.";
+    return;
+  }
+  if (!harTilgang) {
+    btn.disabled = false;
+    msg.className = "msg bad";
+    msg.textContent = "Denne adressen har ikke tilgang. Bruk jobb-e-posten din – kommunens adresser har seks bokstaver før @ (tre av fornavnet, tre av etternavnet). Trenger du tilgang, kontakt kulturskolens administrator.";
+    return;
+  }
+
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + "/" } });
   btn.disabled = false;
   msg.className = error ? "msg bad" : "msg good";

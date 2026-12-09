@@ -26,6 +26,7 @@ Hverdager 08–20, Europe/Oslo.
 - Kjør `npm test` før push. Sjekk siden i nettleser etter deploy (PC og mobil < 760 px).
 - All tekst i grensesnittet på norsk bokmål. Ikke grønt i designet.
 - Innlogging: e-postlenke med `token_hash`; `verifyOtp` kalles først når brukeren trykker «Fullfør innlogging» (beskytter mot e-postskannere). Ikke fjern dette steget.
+- Før lenken sendes kalles `rombooking_har_tilgang(p_email)` (Supabase, boolsk, åpen for `anon`). Står ikke adressen i `elefantrommet_members` eller `glassrommet_members`, sendes ingen lenke – brukeren får «Denne adressen har ikke tilgang». Dette hindrer at skrivefeil gir en fungerende lenke uten rom, og at det opprettes tomme auth-brukere.
 - Admin (Administrer brukere): kun tjohnsgaard@gmail.com, sjekkes også i databasen.
 - Hemmeligheter kun i Netlify-miljøvariabler, aldri i koden: `VOLT_ICS_URL`, senere `SPEEDADMIN_API_URL`, `SPEEDADMIN_API_KEY`.
 
