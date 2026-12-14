@@ -2,11 +2,12 @@
   "name": "romkalender-kulturskolen",
   "version": "1.0.0",
   "scripts": {
-    "test": "node test/volt.test.mjs && node --experimental-strip-types test/fn.test.mjs"
+    "test": "node test/volt.test.mjs && node test/foresporsel.test.mjs && node --experimental-strip-types test/fn.test.mjs"
   },
   "dependencies": {
     "@netlify/functions": "^6.1.2",
-    "ical-expander": "^3.2.0"
+    "ical-expander": "^3.2.0",
+    "nodemailer": "^7.0.3"
   },
   "type": "module",
   "private": true

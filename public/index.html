@@ -145,7 +145,7 @@
 <dialog id="dlgVolt">
   <form class="dlg" id="formVolt" name="volt-foresporsel" method="POST" data-netlify="true" netlify-honeypot="bot-field">
     <input type="hidden" name="form-name" value="volt-foresporsel">
-    <p hidden><label>Ikke fyll ut: <input name="bot-field"></label></p>
+    <p hidden aria-hidden="true"><label>Ikke fyll ut: <input name="bot-field" autocomplete="off" tabindex="-1"></label></p>
     <div class="dlg-head"><div><div class="roomtag volt">Volt scene</div><h2>Send forespørsel</h2></div><button type="button" class="icon" data-close aria-label="Lukk">✕</button></div>
     <div class="note">Forespørselen går til Emilie (emikon@lorenskog.kommune.no). Tiden er ikke reservert før du får bekreftelse på e-post.</div>
     <div class="row2">

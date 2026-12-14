@@ -246,11 +246,18 @@ $("formVolt").addEventListener("submit", async (ev) => {
   if (overlaps("volt", f.dato.value, f.fra.value, f.til.value)) { msg.textContent = "Volt scene er opptatt i dette tidsrommet."; return; }
   const btn = f.querySelector("[type=submit]"); btn.disabled = true;
   try {
-    const res = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(f)).toString() });
-    if (!res.ok) throw new Error(res.status);
+    // Går til /api/volt-foresporsel, som sender varselet videre med én gang.
+    // «Sendt» vises bare når funksjonen bekrefter at varselet faktisk gikk ut.
+    const res = await fetch("/api/volt-foresporsel", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(new FormData(f)).toString(),
+    });
+    const svar = await res.json().catch(() => ({}));
+    if (!res.ok || !svar.ok) throw new Error(res.status);
     msg.className = "msg good";
-    msg.textContent = "Forespørselen er sendt til Emilie. Du får svar på e-post.";
-    setTimeout(() => $("dlgVolt").close(), 2500);
+    msg.textContent = "Forespørselen er sendt. Du får kvittering på e-post nå, og svar fra Emilie senere.";
+    setTimeout(() => $("dlgVolt").close(), 3000);
   } catch {
     msg.textContent = "Forespørselen ble ikke sendt. Prøv igjen, eller send e-post til emikon@lorenskog.kommune.no.";
   } finally { btn.disabled = false; }
